@@ -30,7 +30,7 @@ jobs:
       - name: Build Slang runtime
         run: |
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/29.0.14206865"
-          bash tools/native/build-slang.sh
+          bash tools/native/build-slang.sh native-deps
 
       - name: Build native core
         run: |
