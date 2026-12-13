@@ -21,14 +21,20 @@ jobs:
         with:
           packages: 'platforms;android-36 build-tools;36.1.0 ndk;29.0.14206865 cmake;3.22.1'
 
-      - name: Install Ninja
-        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Install Ninja and dependencies
+        run: sudo apt-get update && sudo apt-get install -y ninja-build curl unzip
 
       - name: Prepare native dependencies
         run: bash tools/native/prepare-deps.sh native-deps
 
+      - name: Build Slang runtime
+        run: |
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/29.0.14206865"
+          bash tools/native/build-slang.sh
+
       - name: Build native core
         run: |
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/29.0.14206865"
           cmake -S native -B build/native/core -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake" \
             -DANDROID_ABI=arm64-v8a \
@@ -51,3 +57,4 @@ jobs:
         with:
           name: HakuX-Advanced-Fixed-APK
           path: android/app/build/outputs/apk/debug/*.apk
+
