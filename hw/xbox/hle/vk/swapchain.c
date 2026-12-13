@@ -115,7 +115,7 @@ static const char k_vs[] =
     "layout(location = 0) out vec2 v_uv;\n"
     "void main() {\n"
     "  vec2 c = vec2(gl_VertexIndex & 1, gl_VertexIndex >> 1);\n"
-    "  v_uv = c;\n"
+    "  v_uv = vec2(c.x * 0.96, c.y);\n"
     "  vec2 p = mix(pc.rect.xy, pc.rect.zw, c);\n"
     "  gl_Position = vec4(pc.rot.x * p.x + pc.rot.y * p.y, pc.rot.z * p.x + pc.rot.w * p.y, 0.0, 1.0);\n"
     "}\n";
