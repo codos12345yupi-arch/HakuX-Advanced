@@ -144,7 +144,7 @@ static const HleQuirk k_quirks[] = {
      * layer with a per-vertex mask (v4); after a pipeline change the draw
      * read v4 from offset 144 of the vertex instead of 64 (wrong letters). */
     { HLE_QUIRK_VI_AFTER_PIPELINE, "vi_after_pipeline", qualcomm_proprietary },
-    { HLE_QUIRK_STATE_AFTER_PIPELINE, "state_after_pipeline", NULL },
+    { HLE_QUIRK_STATE_AFTER_PIPELINE, "state_after_pipeline", mali_g57 },
     /* Turnip: Halo's floors flashed unlit in single frames, its lighting
      * passes over the base pass split by a mid-frame kick; the stock Adreno
      * driver drew them right (A/B, 2026-10-14). */
@@ -158,7 +158,7 @@ static const HleQuirk k_quirks[] = {
      * group): Fatal Frame's afterimage (CONSTANT_ALPHA over the last frame)
      * dropped out on the frames whose post pass shared a command buffer with
      * its depth-only shadow pass, and the scene flickered (2026-10-23). */
-    { HLE_QUIRK_BLEND_CONST_RESET, "blend_const_reset", mesa_turnip },
+    { HLE_QUIRK_BLEND_CONST_RESET, "blend_const_reset", not_adreno },
     /* ARMSX2 (GSDeviceVK.cpp): "Arm's Mali blob crashes in
      * vkCmdPushDescriptorSetKHR even where it advertises the extension".
      * malisx2 is not the blob: it serves push descriptors, so it keeps them. */
