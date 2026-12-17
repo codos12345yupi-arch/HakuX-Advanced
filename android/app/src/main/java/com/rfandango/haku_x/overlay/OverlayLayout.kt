@@ -121,8 +121,6 @@ object OverlayStore {
             File(context.filesDir, FILE).delete()
         }
     }
-}
-
 
 
   const val MIN_OPACITY = 0.1f
