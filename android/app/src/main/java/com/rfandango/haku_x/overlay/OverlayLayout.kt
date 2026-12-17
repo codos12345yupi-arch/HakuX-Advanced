@@ -55,59 +55,75 @@ class OverlayLayout(val controls: MutableMap<ControlId, ControlSpec>) {
  * fractions of its height. Missing: the defaults for the screen at hand.
  */
 object OverlayStore {
-  private const val FILE = "overlay_layout.json"
-  /** Half see-through: the game stays visible under the controls. */
-  const val DEFAULT_OPACITY = 0.5f
+    private const val FILE = "overlay_layout.json"
+    var activeGameKey: String? = null
+    /** Half see-through: the game stays visible under the controls. */
+    const val DEFAULT_OPACITY = 0.5f
 
-  fun load(context: Context, w: Float, h: Float): OverlayLayout {
-    val layout = defaults(w, h)
-    val file = File(context.filesDir, FILE)
-    if (!file.isFile) {
-      return layout
+    private fun gameFile(context: Context): File? {
+        val k = activeGameKey?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val safe = k.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        return File(context.filesDir, "overlay_layout_$safe.json")
     }
-    try {
-      val root = JSONObject(file.readText())
-      val controls = root.optJSONObject("controls") ?: return layout
-      for (id in ControlId.entries) {
-        val c = controls.optJSONObject(id.name) ?: continue
-        val spec = layout[id]
-        spec.cx = (c.optDouble("x", (spec.cx / w).toDouble()).toFloat() * w).coerceIn(0f, w)
-        spec.cy = (c.optDouble("y", (spec.cy / h).toDouble()).toFloat() * h).coerceIn(0f, h)
-        spec.radius = (c.optDouble("r", (spec.radius / h).toDouble()).toFloat() * h).coerceIn(minRadius(h), maxRadius(h))
-        spec.visible = id == ControlId.MENU || c.optBoolean("v", true)
-        spec.opacity = c.optDouble("o", DEFAULT_OPACITY.toDouble()).toFloat().coerceIn(MIN_OPACITY, 1f)
-      }
-    } catch (_: Exception) {
-      return defaults(w, h)
-    }
-    return layout
-  }
 
-  fun save(context: Context, layout: OverlayLayout, w: Float, h: Float) {
-    val controls = JSONObject()
-    for ((id, spec) in layout.controls) {
-      controls.put(id.name, JSONObject().apply {
-        put("x", (spec.cx / w).toDouble())
-        put("y", (spec.cy / h).toDouble())
-        put("r", (spec.radius / h).toDouble())
-        put("v", spec.visible)
-        put("o", spec.opacity.toDouble())
-      })
+    fun load(context: Context, w: Float, h: Float): OverlayLayout {
+        val layout = defaults(w, h)
+        val gf = gameFile(context)
+        val file = if (gf != null && gf.isFile) gf else File(context.filesDir, FILE)
+        if (!file.isFile) {
+            return layout
+        }
+        try {
+            val root = JSONObject(file.readText())
+            val controls = root.optJSONObject("controls") ?: return layout
+            for (id in ControlId.entries) {
+                val c = controls.optJSONObject(id.name) ?: continue
+                val spec = layout[id]
+                spec.cx = (c.optDouble("x", (spec.cx / w).toDouble()).toFloat() * w).coerceIn(0f, w)
+                spec.cy = (c.optDouble("y", (spec.cy / h).toDouble()).toFloat() * h).coerceIn(0f, h)
+                spec.radius = (c.optDouble("r", (spec.radius / h).toDouble()).toFloat() * h).coerceIn(minRadius(h), maxRadius(h))
+                spec.visible = id == ControlId.MENU || c.optBoolean("v", true)
+                spec.opacity = c.optDouble("o", DEFAULT_OPACITY.toDouble()).toFloat().coerceIn(MIN_OPACITY, 1f)
+            }
+        } catch (_: Exception) {
+            return defaults(w, h)
+        }
+        return layout
     }
-    val root = JSONObject().apply {
-      put("version", 2)
-      put("controls", controls)
-    }
-    val file = File(context.filesDir, FILE)
-    val tmp = File(context.filesDir, "$FILE.tmp")
-    tmp.writeText(root.toString())
-    tmp.renameTo(file)
-  }
 
-  /** Back to the defaults (the file goes). */
-  fun reset(context: Context) {
-    File(context.filesDir, FILE).delete()
-  }
+    fun save(context: Context, layout: OverlayLayout, w: Float, h: Float) {
+        val controls = JSONObject()
+        for ((id, spec) in layout.controls) {
+            controls.put(id.name, JSONObject().apply {
+                put("x", (spec.cx / w).toDouble())
+                put("y", (spec.cy / h).toDouble())
+                put("r", (spec.radius / h).toDouble())
+                put("v", spec.visible)
+                put("o", spec.opacity.toDouble())
+            })
+        }
+        val root = JSONObject().apply {
+            put("version", 2)
+            put("controls", controls)
+        }
+        val file = gameFile(context) ?: File(context.filesDir, FILE)
+        val tmp = File(context.filesDir, "${file.name}.tmp")
+        tmp.writeText(root.toString())
+        tmp.renameTo(file)
+    }
+
+    /** Back to the defaults (the file goes). */
+    fun reset(context: Context) {
+        val gf = gameFile(context)
+        if (gf != null) {
+            gf.delete()
+        } else {
+            File(context.filesDir, FILE).delete()
+        }
+    }
+}
+
+
 
   const val MIN_OPACITY = 0.1f
   fun minRadius(h: Float) = h * 0.025f
