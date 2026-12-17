@@ -48,6 +48,7 @@ import com.rfandango.haku_x.data.XboxDisc
 import com.rfandango.haku_x.data.hdd.Dashboard
 import com.rfandango.haku_x.input.PadRouter
 import com.rfandango.haku_x.overlay.OverlayEditorBar
+import com.rfandango.haku_x.overlay.OverlayStore
 import com.rfandango.haku_x.ui.theme.AppTheme
 import java.io.File
 import java.util.TimeZone
@@ -257,6 +258,7 @@ class NativeCoreActivity : SDLActivity(), InputManager.InputDeviceListener {
   @Volatile var compatibilitySummary: String = "Not started"
     private set
   override fun getArguments(): Array<String> {
+        OverlayStore.activeGameKey = gameKey()
     val args = mutableListOf(discArg, hddDir().absolutePath)
     val advancedStore = AdvancedStore(this)
     val startup = advancedStore.profile(gameKey())
