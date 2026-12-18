@@ -258,7 +258,7 @@ class NativeCoreActivity : SDLActivity(), InputManager.InputDeviceListener {
   @Volatile var compatibilitySummary: String = "Not started"
     private set
   override fun getArguments(): Array<String> {
-        OverlayStore.activeGameKey = gameKey()
+      
     val args = mutableListOf(discArg, hddDir().absolutePath)
     val advancedStore = AdvancedStore(this)
     val startup = advancedStore.profile(gameKey())
@@ -819,6 +819,7 @@ class NativeCoreActivity : SDLActivity(), InputManager.InputDeviceListener {
   }
 
   private fun setupOnScreenController() {
+    OverlayStore.activeGameKey = gameKey()
     val overlay = OnScreenController(this).apply {
       layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
